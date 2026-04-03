@@ -21,15 +21,22 @@ class ScanService:
             targets=payload.targets,
             priority=payload.priority,
             requested_by=payload.requested_by,
+            status="queued",
             orchestration_state={"phase": "queued", "targets": payload.targets},
         )
         self.db.add(scan)
         self.db.commit()
         self.db.refresh(scan)
+
+        # Trigger the scan pipeline task synchronously for now
         try:
-            run_scan_pipeline_task.delay(scan.id)
-        except Exception:
             run_scan_pipeline_task(scan.id)
+        except Exception as e:
+            # If task fails, mark as failed
+            scan.status = "failed"
+            scan.orchestration_state = {"phase": "failed", "error": str(e)}
+            self.db.commit()
+
         return scan
 
     def list_scans(self) -> list[ScanJob]:

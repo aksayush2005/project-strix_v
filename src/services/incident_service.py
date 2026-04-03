@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from src.models.incident import EnforcementAction, Incident
 from src.schemas.incident import IncidentResponseAction
@@ -11,7 +11,15 @@ class IncidentService:
         self.db = db
 
     def list_incidents(self) -> list[Incident]:
-        return self.db.query(Incident).order_by(Incident.created_at.desc()).all()
+        return (
+            self.db.query(Incident)
+            .options(
+                selectinload(Incident.evidence_items),
+                selectinload(Incident.asset)
+            )
+            .order_by(Incident.created_at.desc())
+            .all()
+        )
 
     def get_incident(self, incident_id: int) -> Incident | None:
         return self.db.query(Incident).filter(Incident.id == incident_id).first()

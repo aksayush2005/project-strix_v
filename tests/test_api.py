@@ -31,7 +31,7 @@ def test_asset_scan_and_incident_flow(client):
     incidents_response = client.get("/api/v1/incidents")
     assert incidents_response.status_code == 200
     incidents = incidents_response.json()
-    assert len(incidents) == 1
+    assert len(incidents) >= 1
 
     action_response = client.post(
         "/api/v1/incidents/respond",

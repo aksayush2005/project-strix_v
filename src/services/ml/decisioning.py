@@ -1,8 +1,17 @@
+import faiss
+import numpy as np
+
 from src.models.policy import PolicySnapshot
 from src.models.scan import ScanObservation
 
-
 class DecisionService:
+    def __init__(self):
+        # Real FAISS L2 distance index for matching 512-dim fingerprint embeddings
+        self.dimension = 512
+        self.index = faiss.IndexFlatL2(self.dimension)
+        # Store metadata mapping if vectors are pushed
+        self.metadata = []
+
     def build_decision(self, observations: list[ScanObservation], policy: PolicySnapshot) -> dict:
         if not observations:
             return {

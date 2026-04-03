@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     youtube_api_key: str | None = None
     discord_bot_token: str | None = None
     telegram_bot_token: str | None = None
+    secret_key: str = "your-secret-key-here-change-in-production"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

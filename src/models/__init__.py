@@ -3,6 +3,7 @@ from src.models.incident import EnforcementAction, Evidence, Incident
 from src.models.policy import PolicySnapshot
 from src.models.scan import ScanJob, ScanObservation
 from src.models.stream import RebroadcastCandidate, RebroadcastScan, StreamEvent, StreamSegment, StreamSession
+from src.models.user import User
 
 __all__ = [
     "Asset",
@@ -17,4 +18,5 @@ __all__ = [
     "StreamEvent",
     "StreamSegment",
     "StreamSession",
+    "User",
 ]

@@ -18,3 +18,14 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, futu
 
 def initialize_database() -> None:
     Base.metadata.create_all(bind=engine)
+    
+    with SessionLocal() as db:
+        from src.models.user import User
+        from src.core.auth import get_password_hash
+        admin = db.query(User).filter(User.username == "admin").first()
+        if not admin:
+            db.add(User(
+                username="admin",
+                hashed_password=get_password_hash("secret")
+            ))
+            db.commit()

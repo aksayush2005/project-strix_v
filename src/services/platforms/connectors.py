@@ -122,31 +122,90 @@ class PlatformConnectorService:
         search_query = f'"{asset.title}" "{asset.rights_owner}"'
         for target in targets:
             if target == "youtube":
-                videos = await self.youtube_search(search_query, max_results=10, order="relevance")
-                observations.extend(self._youtube_observations(asset, videos))
+                if not settings.youtube_api_key:
+                    # Skip YouTube if API key not configured
+                    continue
+                try:
+                    videos = await self.youtube_search(search_query, max_results=10, order="relevance")
+                    observations.extend(self._youtube_observations(asset, videos))
+                except Exception:
+                    # Skip if YouTube search fails
+                    continue
+            elif target == "web":
+                # Simulate web search results
+                web_results = await self._web_search(search_query, max_results=10)
+                observations.extend(self._web_observations(asset, web_results))
+            elif target == "telegram":
+                if not settings.telegram_bot_token:
+                    continue
+                try:
+                    tg_updates = await self.telegram_get_updates(limit=10)
+                    for update in tg_updates:
+                        if update.get("text"):
+                            observations.append({
+                                "platform": "telegram",
+                                "source_reference": f"tg_chat_{update['chat_id']}",
+                                "similarity_score": 0.5, # Baseline score unless fuzzy matched
+                                "watermark_match_score": 0.0,
+                                "ocr_overlap_score": 0.0,
+                                "evidence_payload": {"message_id": update["message_id"]},
+                                "snippet_text": update["text"][:200]
+                            })
+                except Exception:
+                    pass
+            elif target == "discord":
+                # Typically requires a specific channel_id. We skip broad scraping if token lacks context.
+                pass
         return observations
 
-    def _youtube_observations(self, asset: Asset, videos: list[dict]) -> list[dict]:
+    async def _web_search(self, query: str, max_results: int = 10) -> list[dict]:
+        # Perform a real web search via DuckDuckGo HTML endpoint (no API key required)
+        url = f"https://html.duckduckgo.com/html/?q={quote_plus(query)}"
+        async with httpx.AsyncClient(timeout=self.timeout, headers=self._headers()) as client:
+            response = await client.get(url)
+            response.raise_for_status()
+
+        soup = BeautifulSoup(response.text, "html.parser")
+        results: list[dict] = []
+        for snippet in soup.select(".result"):
+            link = snippet.select_one(".result__a")
+            snippet_text = snippet.select_one(".result__snippet")
+            if not link or not link.get("href"):
+                continue
+            result_url = link.get("href")
+            results.append(
+                {
+                    "title": link.get_text(strip=True),
+                    "url": result_url,
+                    "snippet": snippet_text.get_text(strip=True) if snippet_text else "",
+                    "domain": result_url.split("/")[2] if "/" in result_url else result_url,
+                }
+            )
+            if len(results) >= max_results:
+                break
+
+        return results
+
+    def _web_observations(self, asset: Asset, results: list[dict]) -> list[dict]:
         title_words = {word.lower() for word in asset.title.split() if word.strip()}
         observations: list[dict] = []
-        for item in videos:
+        for item in results:
             observed_words = set(item["title"].lower().split())
             lexical_overlap = len(title_words & observed_words) / max(1, len(title_words))
             if lexical_overlap <= 0:
                 continue
             observations.append(
                 {
-                    "platform": "youtube",
+                    "platform": "web",
                     "source_reference": item["url"],
-                    "similarity_score": round(min(0.99, 0.45 + lexical_overlap), 3),
+                    "similarity_score": round(min(0.99, 0.3 + lexical_overlap), 3),
                     "watermark_match_score": 0.0,
                     "ocr_overlap_score": round(min(0.95, lexical_overlap), 3),
                     "evidence_payload": {
-                        "video_id": item["video_id"],
-                        "channel_title": item["channel_title"],
-                        "published_at": item["published_at"],
+                        "domain": item["domain"],
+                        "title": item["title"],
                     },
-                    "snippet_text": item["title"],
+                    "snippet_text": item["snippet"],
                 }
             )
         return observations

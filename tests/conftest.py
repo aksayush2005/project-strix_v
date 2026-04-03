@@ -1,4 +1,10 @@
 import os
+import sys
+from pathlib import Path
+
+# Ensure that src is importable in test runs without requiring installation
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR))
 
 os.environ["DATABASE_URL"] = "sqlite:///./test_aegisguard.db"
 os.environ["CELERY_BROKER_URL"] = "redis://localhost:6379/0"

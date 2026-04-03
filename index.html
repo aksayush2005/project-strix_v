@@ -15,6 +15,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/static/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
     <div class="page-shell">
@@ -28,431 +29,104 @@
         </a>
 
         <nav class="nav">
-          <a href="#architecture">Architecture</a>
-          <a href="#layers">Layers</a>
-          <a href="#agents">Agents</a>
-          <a href="#api">API</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#analytics">Analytics</a>
+          <button id="logout-btn" style="display:none;">Logout</button>
         </nav>
 
-        <a class="button button-ghost" href="#api">Request Demo</a>
+        <div id="auth-section">
+          <button id="login-btn">Login</button>
+        </div>
       </header>
 
+      <!-- Login Modal -->
+      <div id="login-modal" class="modal">
+        <div class="modal-content">
+          <h3>Login to AegisGuard++</h3>
+          <form id="login-form">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+            <button type="button" id="close-login">Cancel</button>
+          </form>
+        </div>
+      </div>
+
       <main>
-        <section class="hero" id="hero">
-          <div class="hero-copy">
-            <p class="eyebrow">Closed-loop anti-piracy intelligence</p>
-            <h1>Protect, trace, and respond to media leaks across the open web and semi-private ecosystems.</h1>
-            <p class="lead">
-              AegisGuard++ combines forensic watermarking, multimodal fingerprinting, agent orchestration, and reinforcement learning into one adaptive digital rights defense platform.
-            </p>
-
-            <div class="hero-actions">
-              <a class="button" href="#architecture">Explore System</a>
-              <a class="button button-ghost" href="#dashboard">See Control Room</a>
-            </div>
-
-            <ul class="hero-metrics">
-              <li>
-                <strong>7</strong>
-                <span>specialized agents</span>
-              </li>
-              <li>
-                <strong>3</strong>
-                <span>core modalities</span>
-              </li>
-              <li>
-                <strong>1</strong>
-                <span>adaptive decision loop</span>
-              </li>
-            </ul>
-          </div>
-
-          <div class="hero-visual">
-            <div class="signal-card main-card">
-              <div class="card-label">Live Incident Graph</div>
-              <div class="signal-grid">
-                <span class="signal-pill active">Web mirrors</span>
-                <span class="signal-pill active">Telegram channels</span>
-                <span class="signal-pill">Discord servers</span>
-                <span class="signal-pill active">OCR overlays</span>
-                <span class="signal-pill">Audio match</span>
-                <span class="signal-pill active">Watermark extract</span>
-              </div>
-              <div class="pipeline">
-                <span>Protect</span>
-                <span>Monitor</span>
-                <span>Detect</span>
-                <span>Attribute</span>
-                <span>Respond</span>
-                <span>Learn</span>
-              </div>
-            </div>
-
-            <div class="floating-stat">
-              <small>Response policy</small>
-              <strong>Escalate in 42s</strong>
-              <span>Confidence 0.94 | Cost-aware</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="section problem-grid">
-          <article class="panel">
-            <p class="eyebrow">Problem</p>
-            <h2>Piracy is no longer a simple copy-paste problem.</h2>
-            <ul class="feature-list">
-              <li>Crop, blur, overlays, and re-encoding break weak matching systems.</li>
-              <li>Partial clips spread rapidly across Telegram, Discord, and mirror sites.</li>
-              <li>Anonymous resharing and bot amplification collapse manual workflows.</li>
-            </ul>
-          </article>
-
-          <article class="panel accent-panel">
-            <p class="eyebrow">Objective</p>
-            <h2>Answer four operational questions in one pass.</h2>
-            <ol class="ordered-list">
-              <li>Is the content derived from protected media?</li>
-              <li>How strong is the evidence across modalities?</li>
-              <li>Where did the leak likely originate?</li>
-              <li>What is the optimal response right now?</li>
-            </ol>
-          </article>
-        </section>
-
         <section class="section" id="dashboard">
           <div class="section-heading">
-            <p class="eyebrow">Command Surface</p>
-            <h2>A product-style control room for detection and enforcement teams.</h2>
+            <h2>Dashboard</h2>
           </div>
 
           <div class="dashboard-grid">
             <article class="panel dashboard-panel">
               <div class="panel-head">
-                <h3>Threat radar</h3>
-                <span class="status-live">Live</span>
+                <h3>Upload Asset</h3>
               </div>
-              <div class="radar">
-                <div class="radar-ring ring-1"></div>
-                <div class="radar-ring ring-2"></div>
-                <div class="radar-ring ring-3"></div>
-                <span class="radar-dot dot-a"></span>
-                <span class="radar-dot dot-b"></span>
-                <span class="radar-dot dot-c"></span>
-              </div>
+              <form id="upload-form">
+                <input type="text" id="asset-key" placeholder="Asset Key" required>
+                <input type="text" id="title" placeholder="Title" required>
+                <input type="text" id="rights-owner" placeholder="Rights Owner" required>
+                <input type="text" id="source-uri" placeholder="Source URI" required>
+                <select id="content-type">
+                  <option value="video/mp4">Video</option>
+                  <option value="audio/mp3">Audio</option>
+                </select>
+                <button type="submit" class="button">Upload</button>
+              </form>
             </article>
 
             <article class="panel dashboard-panel">
               <div class="panel-head">
-                <h3>Evidence fusion</h3>
-                <span class="mono">session 18X-44</span>
+                <h3>Start Scan</h3>
               </div>
-              <div class="score-stack">
-                <div>
-                  <label>Visual embedding</label>
-                  <progress value="91" max="100"></progress>
-                </div>
-                <div>
-                  <label>Audio similarity</label>
-                  <progress value="76" max="100"></progress>
-                </div>
-                <div>
-                  <label>OCR text overlap</label>
-                  <progress value="68" max="100"></progress>
-                </div>
-                <div>
-                  <label>Watermark extraction</label>
-                  <progress value="95" max="100"></progress>
-                </div>
-              </div>
+              <form id="scan-form">
+                <select id="scan-asset-id" required>
+                  <option value="">Select Asset</option>
+                </select>
+                <select id="scan-targets" multiple required>
+                  <option value="web">Web</option>
+                  <option value="telegram">Telegram</option>
+                  <option value="discord">Discord</option>
+                </select>
+                <select id="scan-priority">
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+                <button type="submit" class="button">Start Scan</button>
+              </form>
             </article>
 
             <article class="panel dashboard-panel wide-panel">
               <div class="panel-head">
-                <h3>Adaptive action queue</h3>
-                <span class="mono">RL policy engine</span>
+                <h3>Activity</h3>
               </div>
-              <div class="action-queue">
-                <button class="queue-item is-active" data-target="log">
-                  <strong>Monitor + archive</strong>
-                  <span>Low visibility propagation</span>
-                </button>
-                <button class="queue-item" data-target="alert">
-                  <strong>Notify moderators</strong>
-                  <span>Suspected community resharing</span>
-                </button>
-                <button class="queue-item" data-target="takedown">
-                  <strong>Generate takedown</strong>
-                  <span>High-confidence infringement package</span>
-                </button>
-                <button class="queue-item" data-target="escalate">
-                  <strong>Escalate case</strong>
-                  <span>Watermark points to a premium leak source</span>
-                </button>
-              </div>
-              <div class="action-output" id="action-output">
-                Monitoring recommended while spread remains localized. Evidence continues to accumulate for higher-confidence action.
-              </div>
+              <div id="scan-overview">Scan status here.</div>
+              <div id="activity-list">No activity</div>
             </article>
           </div>
         </section>
 
-        <section class="section" id="architecture">
+        <section class="section" id="analytics">
           <div class="section-heading">
-            <p class="eyebrow">Core Innovation</p>
-            <h2>The system architecture turns isolated tools into an autonomous protection loop.</h2>
+            <h2>Analytics</h2>
           </div>
 
-          <div class="card-grid four-up">
-            <article class="panel">
-              <h3>Neural multimodal fingerprinting</h3>
-              <p>Learned video, audio, and text embeddings survive compression, cropping, highlights, and platform-native distortion.</p>
-            </article>
-            <article class="panel">
-              <h3>Agentic enforcement pipeline</h3>
-              <p>Specialized agents own capture, protection, scouting, judgment, response, and learning instead of burying logic in one service.</p>
-            </article>
-            <article class="panel">
-              <h3>RL-based adaptive policy</h3>
-              <p>The policy engine optimizes watermark strength, action timing, and enforcement strategy against evolving piracy behavior.</p>
-            </article>
-            <article class="panel">
-              <h3>Cross-platform reach</h3>
-              <p>One framework coordinates public web monitoring with Telegram channels, Discord servers, and file-sharing ecosystems.</p>
-            </article>
-          </div>
-
-          <div class="pipeline-panel panel">
-            <div class="pipeline-track">
-              <article>
-                <span>01</span>
-                <h3>Protect</h3>
-                <p>Embed traceable identity and prepare rights metadata.</p>
-              </article>
-              <article>
-                <span>02</span>
-                <h3>Monitor</h3>
-                <p>Scout web and semi-private surfaces through APIs, bots, and scraping.</p>
-              </article>
-              <article>
-                <span>03</span>
-                <h3>Detect</h3>
-                <p>Fuse visual, audio, OCR, and watermark evidence into ranked candidates.</p>
-              </article>
-              <article>
-                <span>04</span>
-                <h3>Attribute</h3>
-                <p>Infer propagation paths and likely leak origin.</p>
-              </article>
-              <article>
-                <span>05</span>
-                <h3>Respond</h3>
-                <p>Automate evidence archiving, alerts, takedowns, and escalation.</p>
-              </article>
-              <article>
-                <span>06</span>
-                <h3>Learn</h3>
-                <p>Use reward feedback to continuously refine the policy.</p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section class="section" id="layers">
-          <div class="section-heading">
-            <p class="eyebrow">System Layers</p>
-            <h2>Each layer is designed to support resilient, evidence-backed enforcement.</h2>
-          </div>
-
-          <div class="layer-stack">
-            <article class="layer-card">
-              <h3>Ingestion</h3>
-              <p>Accepts CMS uploads, streams, and assets; segments media into analysis windows and assigns rights metadata.</p>
-            </article>
-            <article class="layer-card">
-              <h3>Protection</h3>
-              <p>Applies invisible or semi-visible watermarking and computes robust multimodal fingerprints.</p>
-            </article>
-            <article class="layer-card">
-              <h3>Monitoring</h3>
-              <p>Scans public platforms, Telegram channels, Discord servers, mirror sites, and upload ecosystems.</p>
-            </article>
-            <article class="layer-card">
-              <h3>Matching</h3>
-              <p>Scores visual similarity, audio overlap, OCR text, temporal alignment, and watermark extraction signals.</p>
-            </article>
-            <article class="layer-card">
-              <h3>Decision</h3>
-              <p>Produces infringement confidence, attack type, urgency, and attribution hypotheses for downstream actions.</p>
-            </article>
-            <article class="layer-card">
-              <h3>Response</h3>
-              <p>Logs, alerts, generates takedown requests, escalates high-risk incidents, and preserves evidence packages.</p>
-            </article>
-            <article class="layer-card">
-              <h3>Learning</h3>
-              <p>Optimizes watermark strategy, response timing, and enforcement policies using reinforcement learning.</p>
-            </article>
-          </div>
-        </section>
-
-        <section class="section split-section">
-          <article class="panel">
-            <p class="eyebrow">Cross-platform enforcement</p>
-            <h2>Built for open web surveillance and semi-private discovery surfaces.</h2>
-            <div class="platform-tags">
-              <span>Web platforms</span>
-              <span>Telegram public channels</span>
-              <span>Discord servers</span>
-              <span>Mirror sites</span>
-              <span>Bot distribution</span>
-            </div>
-            <ul class="feature-list">
-              <li>Handles compressed or modified media and partial clips inside conversational streams.</li>
-              <li>Tracks channel or server propagation and ties recovered watermark identity to likely leak sources.</li>
-              <li>Supports automated abuse reports, moderator alerts, and evidence logging workflows.</li>
-            </ul>
-          </article>
-
-          <article class="panel">
-            <p class="eyebrow">Operational constraints</p>
-            <h2>Designed realistically around platform limits.</h2>
-            <ul class="feature-list">
-              <li>No access to private end-to-end encrypted chats.</li>
-              <li>Coverage depends on public visibility and available platform APIs.</li>
-              <li>Final enforcement still depends on cooperation from platform operators and moderators.</li>
-            </ul>
-          </article>
-        </section>
-
-        <section class="section" id="agents">
-          <div class="section-heading">
-            <p class="eyebrow">Multi-agent Architecture</p>
-            <h2>Seven agents, each with a clear operational role.</h2>
-          </div>
-
-          <div class="agent-grid">
-            <article class="agent-card">
-              <h3>Capture Agent</h3>
-              <p>Ingests and segments source media.</p>
-            </article>
-            <article class="agent-card">
-              <h3>Watermark Agent</h3>
-              <p>Embeds traceable identity into protected media.</p>
-            </article>
-            <article class="agent-card">
-              <h3>Fingerprint Agent</h3>
-              <p>Generates multimodal embeddings and descriptors.</p>
-            </article>
-            <article class="agent-card">
-              <h3>Scout Agent</h3>
-              <p>Discovers suspect media across target platforms.</p>
-            </article>
-            <article class="agent-card">
-              <h3>Judge Agent</h3>
-              <p>Fuses evidence and produces enforcement confidence.</p>
-            </article>
-            <article class="agent-card">
-              <h3>Response Agent</h3>
-              <p>Executes alerts, takedowns, archives, and escalation.</p>
-            </article>
-            <article class="agent-card">
-              <h3>Learning Agent</h3>
-              <p>Improves strategy selection through reward feedback.</p>
-            </article>
-          </div>
-        </section>
-
-        <section class="section rl-grid">
-          <article class="panel">
-            <p class="eyebrow">Reinforcement Learning Design</p>
-            <h2>Policy optimization grounded in operational context.</h2>
-            <div class="mini-columns">
-              <div>
-                <h3>State</h3>
-                <ul class="feature-list compact">
-                  <li>Content type and bitrate</li>
-                  <li>Platform and virality</li>
-                  <li>Confidence scores</li>
-                  <li>Historical outcomes</li>
-                </ul>
-              </div>
-              <div>
-                <h3>Actions</h3>
-                <ul class="feature-list compact">
-                  <li>Watermark strength</li>
-                  <li>Response type</li>
-                  <li>Delay vs immediate action</li>
-                  <li>Escalation depth</li>
-                </ul>
-              </div>
-              <div>
-                <h3>Reward</h3>
-                <ul class="feature-list compact">
-                  <li>Detection success</li>
-                  <li>Low false positives</li>
-                  <li>Fast suppression</li>
-                  <li>Cost efficiency</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="panel tech-panel">
-            <p class="eyebrow">Tech Stack</p>
-            <h2>Deployment-ready foundation.</h2>
-            <div class="tech-columns">
-              <div>
-                <h3>Backend</h3>
-                <p>Python, FastAPI or Django, Celery, asyncio, PostgreSQL, Redis</p>
-              </div>
-              <div>
-                <h3>ML</h3>
-                <p>PyTorch or TensorFlow, OpenCV, FAISS, OCR pipelines, audio models</p>
-              </div>
-              <div>
-                <h3>Frontend & Infra</h3>
-                <p>React, Tailwind, Docker, GPU inference infrastructure</p>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <section class="section" id="api">
-          <div class="section-heading">
-            <p class="eyebrow">API Design</p>
-            <h2>Example endpoints for an end-to-end protection workflow.</h2>
-          </div>
-
-          <div class="api-layout">
-            <article class="panel">
-              <h3>Upload media</h3>
-              <pre><code>POST /api/v1/assets/upload
-Content-Type: multipart/form-data
-
-file: trailer.mp4
-asset_id: AG-MOV-001
-rights_owner: Studio Prime
-watermark_profile: premium-release</code></pre>
+          <div class="dashboard-grid">
+            <article class="panel dashboard-panel wide-panel">
+              <div class="panel-head"><h3>System Stats</h3></div>
+              <div id="system-analytics">Loading...</div>
             </article>
 
-            <article class="panel">
-              <h3>Create scan job</h3>
-              <pre><code>POST /api/v1/scans
-{
-  "asset_id": "AG-MOV-001",
-  "targets": ["web", "telegram", "discord"],
-  "priority": "high"
-}</code></pre>
+            <article class="panel dashboard-panel wide-panel">
+              <div class="panel-head"><h3>Scan Summary</h3></div>
+              <div id="scan-analytics">No data</div>
             </article>
 
-            <article class="panel">
-              <h3>Incident response</h3>
-              <pre><code>POST /api/v1/incidents/respond
-{
-  "incident_id": "INC-44021",
-  "action": "generate_takedown",
-  "include_evidence": true
-}</code></pre>
+            <article class="panel dashboard-panel wide-panel">
+              <div class="panel-head"><h3>Incidents & Matches</h3></div>
+              <div id="incidents-list">Loading incidents...</div>
             </article>
           </div>
         </section>

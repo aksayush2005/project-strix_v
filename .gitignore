@@ -1,0 +1,16 @@
+# Environments
+.env
+.env.*
+!.env.example
+
+# __pycache__
+__pycache__/
+*.pyc
+
+# Local databases
+*.db
+*.sqlite3
+
+# OS generated files
+.DS_Store
+Thumbs.db

@@ -3,6 +3,17 @@ from datetime import datetime
 from pydantic import BaseModel
 
 
+class EvidenceRead(BaseModel):
+    id: int
+    evidence_type: str
+    location: str
+    confidence: float
+    payload: dict
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class IncidentRead(BaseModel):
     id: int
     asset_id: int
@@ -14,6 +25,7 @@ class IncidentRead(BaseModel):
     attribution_hypothesis: str | None = None
     summary: str
     decision_payload: dict
+    evidence_items: list[EvidenceRead] = []
     created_at: datetime
     updated_at: datetime
 

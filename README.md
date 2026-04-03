@@ -258,3 +258,21 @@ AegisGuard++ extends detection into semi-private ecosystems.
 ## 10. API Design (Example)
 
 ### Upload Media
+
+## Production deployment
+
+1. copy `.env.example` to `.env` and customize secrets.
+2. build images:
+   - `docker-compose -f docker-compose.yml build`
+3. run stack:
+   - `docker-compose up -d --remove-orphans`
+4. health check:
+   - `curl http://localhost:8080/health`
+5. worker:
+   - automatically started by compose; use `docker-compose logs -f worker` to monitor.
+
+Additional hardening:
+- configure TLS/HTTPS on reverse proxy
+- set a strict CORS policy on `APP_ENV=production`
+- enable database migration tools (Alembic)
+- rotate credentials (DB, bots, API keys)
