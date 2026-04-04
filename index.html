@@ -67,10 +67,25 @@
                 <input type="text" id="asset-key" placeholder="Asset Key" required>
                 <input type="text" id="title" placeholder="Title" required>
                 <input type="text" id="rights-owner" placeholder="Rights Owner" required>
-                <input type="text" id="source-uri" placeholder="Source URI" required>
+                
+                <div style="margin: 10px 0; border-top: 1px solid #ddd; padding-top: 10px;">
+                  <label style="display: block; margin-bottom: 8px;">
+                    <input type="radio" name="upload-method" value="file" checked> Upload File
+                  </label>
+                  <input type="file" id="media-file" accept="video/*,audio/*,image/*" placeholder="Select media file">
+                  
+                  <label style="display: block; margin-top: 10px;">
+                    <input type="radio" name="upload-method" value="uri"> Use URL/URI
+                  </label>
+                  <input type="text" id="source-uri" placeholder="Source URI (or leave blank if uploading file)" style="display: none;">
+                </div>
+                
                 <select id="content-type">
-                  <option value="video/mp4">Video</option>
-                  <option value="audio/mp3">Audio</option>
+                  <option value="">Auto-detect</option>
+                  <option value="video/mp4">Video (MP4)</option>
+                  <option value="audio/mpeg">Audio (MP3)</option>
+                  <option value="image/png">Image (PNG)</option>
+                  <option value="image/jpeg">Image (JPEG)</option>
                 </select>
                 <button type="submit" class="button">Upload</button>
               </form>
@@ -85,6 +100,7 @@
                   <option value="">Select Asset</option>
                 </select>
                 <select id="scan-targets" multiple required>
+                  <option value="youtube">YouTube</option>
                   <option value="web">Web</option>
                   <option value="telegram">Telegram</option>
                   <option value="discord">Discord</option>
@@ -133,6 +149,6 @@
       </main>
     </div>
 
-    <script src="/static/script.js"></script>
+    <script src="/static/script.js?v=4"></script>
   </body>
 </html>

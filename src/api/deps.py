@@ -43,3 +43,8 @@ def get_current_user_optional(
 
 
 CurrentUser = Annotated[User | None, Depends(get_current_user_optional)]
+
+
+def get_current_organization(user: User = Depends(get_current_user)) -> str:
+    """Get organization ID from current user for multi-tenant filtering."""
+    return user.organization_id if user else "default"

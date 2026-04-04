@@ -1,0 +1,11 @@
+{
+  "source_directories": [
+    "src"
+  ],
+  "search_path": [
+    "C:/Users/DELL/AppData/Local/Programs/Python/Python310/Lib/site-packages"
+  ],
+  "exclude": [
+    ".*/__pycache__/.*"
+  ]
+}

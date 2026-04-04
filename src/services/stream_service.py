@@ -143,7 +143,11 @@ class StreamService:
         soup = BeautifulSoup(response.text, "html.parser")
         page_title = soup.title.string.strip() if soup.title and soup.title.string else ""
         page_text = " ".join(soup.stripped_strings).lower()
-        links = [urljoin(str(response.url), link.get("href")) for link in soup.find_all("a", href=True)]
+        links = [
+            urljoin(str(response.url), str(href))
+            for element in soup.find_all("a")
+            if (href := getattr(element, "attrs", {}).get("href"))
+        ]
 
         indicators = self._detect_rebroadcast_indicators(event, page_title.lower(), page_text, links)
         for indicator in indicators:

@@ -1,5 +1,5 @@
 // API Base URL
-const API_BASE = '/api/v1';
+const API_BASE = '/api';
 
 // Auth state
 let accessToken = localStorage.getItem('accessToken');
@@ -38,14 +38,22 @@ if (loginForm) {
     e.preventDefault();
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
+    const endpoint = `${API_BASE}/auth/login`;
+    
+    console.log('Attempting login to:', endpoint);
+    console.log('API_BASE:', API_BASE);
 
     try {
-      const response = await fetch(`${API_BASE}/auth/login`, {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ username, password })
       });
+      console.log('Response status:', response.status);
+      
       const data = await response.json();
+      console.log('Response data:', data);
+      
       if (response.ok) {
         accessToken = data.access_token;
         localStorage.setItem('accessToken', accessToken);
@@ -53,9 +61,10 @@ if (loginForm) {
         updateAuthUI();
         loadDashboard();
       } else {
-        alert('Login failed: ' + data.detail);
+        alert('Login failed: ' + (data.detail || JSON.stringify(data)));
       }
     } catch (error) {
+      console.error('Login error:', error);
       alert('Login error: ' + error.message);
     }
   });
@@ -83,6 +92,27 @@ async function apiCall(endpoint, options = {}) {
 
 // Upload Asset Form
 const uploadForm = document.getElementById('upload-form');
+
+// Toggle between file upload and URI input
+const uploadMethods = document.querySelectorAll('input[name="upload-method"]');
+uploadMethods.forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    const fileInput = document.getElementById('media-file');
+    const uriInput = document.getElementById('source-uri');
+    if (e.target.value === 'file') {
+      fileInput.style.display = 'block';
+      uriInput.style.display = 'none';
+      uriInput.removeAttribute('required');
+      fileInput.setAttribute('required', '');
+    } else {
+      fileInput.style.display = 'none';
+      uriInput.style.display = 'block';
+      fileInput.removeAttribute('required');
+      uriInput.setAttribute('required', '');
+    }
+  });
+});
+
 if (uploadForm) {
   uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -90,23 +120,68 @@ if (uploadForm) {
       alert('Please login first');
       return;
     }
-    const data = {
-      asset_key: document.getElementById('asset-key').value,
-      title: document.getElementById('title').value,
-      rights_owner: document.getElementById('rights-owner').value,
-      source_uri: document.getElementById('source-uri').value,
-      content_type: document.getElementById('content-type').value,
-      watermark_profile: 'premium-release',
-      watermark_strength: 0.85,
-      metadata_json: {}
-    };
-
+    
+    const uploadMethod = document.querySelector('input[name="upload-method"]:checked').value;
+    const assetKey = document.getElementById('asset-key').value;
+    const title = document.getElementById('title').value;
+    const rightsOwner = document.getElementById('rights-owner').value;
+    const contentTypeSelect = document.getElementById('content-type').value;
+    
+    let contentType = contentTypeSelect;
+    let response;
+    
     try {
-      const response = await apiCall('/assets/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
+      if (uploadMethod === 'file') {
+        // File upload via multipart/form-data
+        const fileInput = document.getElementById('media-file');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+          alert('Please select a file to upload');
+          return;
+        }
+        
+        // Auto-detect content type if not specified
+        if (!contentType || contentType === '') {
+          contentType = file.type || 'application/octet-stream';
+        }
+        
+        const formData = new FormData();
+        formData.append('asset_key', assetKey);
+        formData.append('title', title);
+        formData.append('rights_owner', rightsOwner);
+        formData.append('file', file);
+        formData.append('content_type', contentType);
+        formData.append('watermark_profile', 'premium-release');
+        formData.append('watermark_strength', '0.85');
+        formData.append('metadata_json', '{}');
+        
+        response = await fetch(`${API_BASE}/assets/upload-file`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${accessToken}` },
+          body: formData
+        });
+      } else {
+        // URI-based upload
+        const sourceUri = document.getElementById('source-uri').value;
+        const data = {
+          asset_key: assetKey,
+          title: title,
+          rights_owner: rightsOwner,
+          source_uri: sourceUri,
+          content_type: contentType,
+          watermark_profile: 'premium-release',
+          watermark_strength: 0.85,
+          metadata_json: {}
+        };
+        
+        response = await apiCall('/assets/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+      }
+      
       const result = await response.json();
       if (response.ok) {
         alert('Asset uploaded successfully!');
