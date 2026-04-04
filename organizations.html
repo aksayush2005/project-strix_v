@@ -455,34 +455,84 @@
         <div id="assets" class="tab-content">
             <div class="header-row">
                 <h2>Media Assets</h2>
-                <button class="btn" onclick="showModal('upload-asset-modal')">+ Upload Asset</button>
+                <button class="btn" onclick="showModal('upload-asset-modal')">+ Upload Stream/Video</button>
             </div>
 
             <div class="grid">
                 <div class="card">
-                    <h3>📤 Register New Asset</h3>
-                    <form id="asset-form" onsubmit="uploadAsset(event)">
+                    <h3>📤 Direct File Upload</h3>
+                    <p style="color: #64748b; font-size: 13px; margin-bottom: 15px;">Upload media files (MP4, MKV, WebM, etc.) directly to protect them</p>
+                    <form id="file-upload-form" onsubmit="uploadMediaFile(event)">
                         <div class="form-group">
                             <label>Asset Key *</label>
-                            <input type="text" id="asset-key" placeholder="e.g., ESPN-MATCH-2026" required>
+                            <input type="text" id="file-asset-key" placeholder="e.g., MATCH-ESPN-2026" required>
                         </div>
                         <div class="form-group">
                             <label>Title *</label>
-                            <input type="text" id="asset-title" placeholder="Asset title" required>
+                            <input type="text" id="file-asset-title" placeholder="Stream/Video title" required>
                         </div>
                         <div class="form-group">
                             <label>Rights Owner *</label>
-                            <input type="text" id="asset-owner" placeholder="e.g., ESPN Sports" required>
+                            <input type="text" id="file-asset-owner" placeholder="e.g., ESPN Sports Inc" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Event / Description</label>
+                            <input type="text" id="file-event" placeholder="e.g., Super Bowl LX">
+                        </div>
+                        <div class="form-group">
+                            <label>⬇️ Select Media File *</label>
+                            <input type="file" id="file-input" accept="video/*,audio/*,image/*" required style="border: 2px dashed #3b82f6; padding: 15px; text-align: center;">
+                        </div>
+                        <div id="file-preview" style="margin: 10px 0; padding: 10px; background: #f1f5f9; border-radius: 6px; display: none;">
+                            <small>📄 <strong id="file-name"></strong> - <span id="file-size"></span></small>
+                        </div>
+                        <div class="form-group">
+                            <label>Watermark Profile</label>
+                            <select id="file-watermark">
+                                <option value="premium-release">🔒 Premium Release</option>
+                                <option value="studio-distribution">📺 Studio Distribution</option>
+                                <option value="preview">👁️ Preview Watermark</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Allowed Channels (comma-separated)</label>
+                            <input type="text" id="file-channels" placeholder="e.g., ESPN+, Hulu, Disney+">
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">📤 Upload & Register</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>🔗 Register Remote Asset</h3>
+                    <p style="color: #64748b; font-size: 13px; margin-bottom: 15px;">Register existing streams/videos by URL (no file upload needed)</p>
+                    <form id="remote-asset-form" onsubmit="registerRemoteAsset(event)">
+                        <div class="form-group">
+                            <label>Asset Key *</label>
+                            <input type="text" id="remote-asset-key" placeholder="e.g., STREAM-NFL-001" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Title *</label>
+                            <input type="text" id="remote-asset-title" placeholder="Stream/Video title" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rights Owner *</label>
+                            <input type="text" id="remote-asset-owner" placeholder="e.g., NFL Network" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Stream URL *</label>
+                            <input type="url" id="remote-source-uri" placeholder="https://..." required>
                         </div>
                         <div class="form-group">
                             <label>Content Type</label>
-                            <select id="asset-type">
-                                <option value="video/mp4">Video (MP4)</option>
-                                <option value="image/jpeg">Image (JPEG)</option>
-                                <option value="audio/mpeg">Audio (MP3)</option>
+                            <select id="remote-content-type">
+                                <option value="video/mp4">📹 Video (MP4)</option>
+                                <option value="video/webm">📹 Video (WebM)</option>
+                                <option value="video/x-matroska">📹 Video (MKV)</option>
+                                <option value="audio/mpeg">🎵 Audio (MP3)</option>
+                                <option value="image/jpeg">🖼️ Image (JPEG)</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Register Asset</button>
+                        <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">✅ Register Stream</button>
                     </form>
                 </div>
             </div>
@@ -495,11 +545,12 @@
                             <th>Title</th>
                             <th>Owner</th>
                             <th>Type</th>
+                            <th>Status</th>
                             <th style="text-align: center;">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="assets-tbody">
-                        <tr><td colspan="5" style="text-align: center; padding: 30px;">No assets yet</td></tr>
+                        <tr><td colspan="6" style="text-align: center; padding: 30px;">No assets yet</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -833,46 +884,86 @@
         }
 
         // ===== Asset Management =====
-        async function uploadAsset(e) {
+        // File upload preview
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileInput = document.getElementById('file-input');
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        document.getElementById('file-name').textContent = file.name;
+                        document.getElementById('file-size').textContent = formatBytes(file.size);
+                        document.getElementById('file-preview').style.display = 'block';
+                    }
+                });
+            }
+        });
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        async function uploadMediaFile(e) {
             e.preventDefault();
-            const assetKey = document.getElementById('asset-key').value.trim();
-            const title = document.getElementById('asset-title').value.trim();
-            const owner = document.getElementById('asset-owner').value.trim();
             
-            if (!assetKey || !title || !owner) {
-                showAlert('error', 'All fields are required');
+            const assetKey = document.getElementById('file-asset-key').value.trim();
+            const title = document.getElementById('file-asset-title').value.trim();
+            const owner = document.getElementById('file-asset-owner').value.trim();
+            const event = document.getElementById('file-event').value.trim();
+            const file = document.getElementById('file-input').files[0];
+            const channels = document.getElementById('file-channels').value.trim();
+            const watermark = document.getElementById('file-watermark').value;
+
+            if (!assetKey || !title || !owner || !file) {
+                showAlert('error', 'Asset key, title, owner, and file are required');
                 return;
             }
 
             try {
-                const response = await fetch(`${API_BASE}/assets`, {
+                const formData = new FormData();
+                formData.append('asset_key', assetKey);
+                formData.append('title', title);
+                formData.append('rights_owner', owner);
+                formData.append('event', event);
+                formData.append('file', file);
+                formData.append('content_type', file.type || 'video/mp4');
+                formData.append('watermark_profile', watermark);
+                formData.append('allowed_channels', channels);
+
+                const response = await fetch(`${API_BASE}/assets/upload-file`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        asset_key: assetKey,
-                        title,
-                        rights_owner: owner,
-                        content_type: document.getElementById('asset-type').value
-                    })
+                    body: formData
                 });
                 
-                if (!response.ok) throw new Error('Failed to register asset');
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Upload failed');
+                }
                 
-                showAlert('success', `Asset "${title}" registered successfully!`);
-                document.getElementById('asset-form').reset();
+                const result = await response.json();
+                showAlert('success', `✅ "${title}" uploaded and registered successfully!`);
+                document.getElementById('file-upload-form').reset();
+                document.getElementById('file-preview').style.display = 'none';
                 loadAssets();
             } catch (error) {
-                showAlert('error', `Error: ${error.message}`);
+                showAlert('error', `Upload error: ${error.message}`);
             }
         }
 
-        async function registerAsset(e) {
+        async function registerRemoteAsset(e) {
             e.preventDefault();
-            const assetKey = document.getElementById('modal-asset-key').value.trim();
-            const title = document.getElementById('modal-asset-title').value.trim();
-            const owner = document.getElementById('modal-asset-owner').value.trim();
             
-            if (!assetKey || !title || !owner) {
+            const assetKey = document.getElementById('remote-asset-key').value.trim();
+            const title = document.getElementById('remote-asset-title').value.trim();
+            const owner = document.getElementById('remote-asset-owner').value.trim();
+            const sourceUri = document.getElementById('remote-source-uri').value.trim();
+            const contentType = document.getElementById('remote-content-type').value;
+
+            if (!assetKey || !title || !owner || !sourceUri) {
                 showAlert('error', 'All fields are required');
                 return;
             }
@@ -885,15 +976,18 @@
                         asset_key: assetKey,
                         title,
                         rights_owner: owner,
-                        content_type: 'video/mp4'
+                        source_uri: sourceUri,
+                        content_type: contentType
                     })
                 });
                 
-                if (!response.ok) throw new Error('Failed to register asset');
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Registration failed');
+                }
                 
-                showAlert('success', `Asset "${title}" registered successfully!`);
-                closeModal('upload-asset-modal');
-                document.getElementById('modal-asset-form').reset();
+                showAlert('success', `✅ Stream "${title}" registered successfully!`);
+                document.getElementById('remote-asset-form').reset();
                 loadAssets();
             } catch (error) {
                 showAlert('error', `Error: ${error.message}`);
@@ -907,6 +1001,19 @@
                 const assets = await response.json();
                 
                 const tbody = document.getElementById('assets-tbody');
+                const scanSelect = document.getElementById('scan-asset');
+                
+                // Clear and populate scan dropdown
+                if (scanSelect) {
+                    scanSelect.innerHTML = '<option value="">-- Select an asset --</option>';
+                    assets.forEach(asset => {
+                        const opt = document.createElement('option');
+                        opt.value = asset.id;
+                        opt.textContent = `${asset.title} (${asset.asset_key})`;
+                        scanSelect.appendChild(opt);
+                    });
+                }
+
                 if (assets.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px;">No assets yet</td></tr>';
                     return;
@@ -919,15 +1026,25 @@
                         <td>${asset.rights_owner || '-'}</td>
                         <td>${asset.content_type}</td>
                         <td style="text-align: center;">
-                            <button class="btn secondary" style="padding: 4px 8px; font-size: 12px;">Scan</button>
+                            <button class="btn secondary" style="padding: 4px 8px; font-size: 12px;" onclick="openScanForAsset(${asset.id})">Scan</button>
                         </td>
                     </tr>
                 `).join('');
 
-                document.getElementById('stat-total-assets').textContent = assets.length;
+                if (document.getElementById('stat-assets')) {
+                    document.getElementById('stat-assets').textContent = assets.length;
+                }
             } catch (error) {
                 console.error('Error loading assets:', error);
             }
+        }
+
+        function openScanForAsset(assetId) {
+            const scanSelect = document.getElementById('scan-asset');
+            if (scanSelect) {
+                scanSelect.value = assetId;
+            }
+            showModal('start-scan-modal');
         }
 
         // ===== Stats =====

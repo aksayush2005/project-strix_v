@@ -2,15 +2,25 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 import logging
 from datetime import datetime
+import uuid
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.api.main import api_router
 from src.core.config import settings
+from src.core.exceptions import (
+    AegisGuardException,
+    aegisguard_exception_handler,
+    generic_exception_handler,
+    database_exception_handler,
+    validation_exception_handler,
+)
 from src.db.session import SessionLocal, initialize_database
 from src.services.policy_service import PolicyService
 from src.api.deps import get_db
@@ -72,6 +82,25 @@ app.add_middleware(
     allow_headers=["*"],
     max_age=3600,
 )
+
+
+# Request ID middleware for tracing
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    """Add request ID to all requests for tracing."""
+    request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
+    request.state.request_id = request_id
+    
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    return response
+
+
+# Register exception handlers
+app.add_exception_handler(AegisGuardException, aegisguard_exception_handler)
+app.add_exception_handler(ValidationError, validation_exception_handler)
+app.add_exception_handler(SQLAlchemyError, database_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
 
 
 @app.get("/health", summary="Health check", tags=["health"])
